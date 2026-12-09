@@ -2,38 +2,38 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEXUS | CORE</title>
+    <title>NEXUS | MOTOR VIRTUAL</title>
     <style>
-        body { background: #000; color: #00f2ff; font-family: monospace; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-        #app-container { width: 100%; max-width: 400px; }
-        #lienzo { background: #000; width: 100%; height: 200px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #333; }
-        button { width: 100%; padding: 15px; margin: 6px 0; background: #111; border: 1px solid #333; color: #00f2ff; cursor: pointer; text-transform: uppercase; font-weight: bold; }
+        body { background: #000; color: #00f2ff; margin: 0; display: flex; flex-direction: column; align-items: center; }
+        canvas { width: 100%; height: 300px; background: #000; border-bottom: 2px solid #00f2ff; }
+        button { width: 90%; padding: 15px; margin: 10px; background: #111; border: 1px solid #00f2ff; color: #00f2ff; font-weight: bold; }
     </style>
 </head>
 <body>
-    <div id="app-container">
-        <canvas id="lienzo"></canvas>
-        <button onclick="alert('Iniciando sistema...')">🎵 MÚSICA</button>
-        <button onclick="alert('Iniciando sistema...')">🎬 VIDEO</button>
-    </div>
-
+    <canvas id="stage"></canvas>
+    <button onclick="iniciarAnimacion()">INICIAR PROYECCIÓN</button>
     <script>
-        const canvas = document.getElementById('lienzo');
+        const canvas = document.getElementById('stage');
         const ctx = canvas.getContext('2d');
-        let t = 0;
-        function dibujar() {
-            ctx.clearRect(0,0,canvas.width, canvas.height);
-            ctx.fillStyle = "#00f2ff";
-            ctx.shadowBlur = 20;
-            ctx.shadowColor = "#00f2ff";
-            ctx.beginPath();
-            ctx.arc(canvas.width/2 + Math.sin(t)*50, 100, 20, 0, Math.PI*2);
-            ctx.fill();
-            t += 0.05;
-            requestAnimationFrame(dibujar);
+        let frames = 0;
+
+        function iniciarAnimacion() {
+            function loop() {
+                ctx.fillStyle = "black";
+                ctx.fillRect(0,0,canvas.width, canvas.height);
+                
+                // Dibujo de luz estilo retro
+                ctx.strokeStyle = "#00f2ff";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(canvas.width/2, 150, 50 + Math.sin(frames*0.1)*20, 0, Math.PI*2);
+                ctx.stroke();
+                
+                frames++;
+                requestAnimationFrame(loop);
+            }
+            loop();
         }
-        dibujar();
     </script>
 </body>
 </html>
