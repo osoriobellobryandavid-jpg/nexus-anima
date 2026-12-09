@@ -1,60 +1,543 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <title>NEXUS | MOTOR VIRTUAL</title>
-    <style>
-        body { background: #000; color: #00f2ff; margin: 0; display: flex; flex-direction: column; align-items: center; }
-        canvas { width: 100%; height: 300px; background: #000; border-bottom: 2px solid #00f2ff; }
-        button { width: 90%; padding: 15px; margin: 10px; background: #111; border: 1px solid #00f2ff; color: #00f2ff; font-weight: bold; }
-        #console { width: 86%; min-height: 80px; margin: 10px; padding: 12px; border: 1px solid #00f2ff; color: #00f2ff; font-family: monospace; line-height: 1.6; }
-        #cine { width: 90%; margin-top: 20px; border: 2px solid #00f2ff; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>NEXUS | El Último Guardián del Universo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #03040a;
+      color: #e6f7ff;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .marco {
+      width: 100%;
+      max-width: 720px;
+      background: #080b16;
+      border: 1px solid #1b3b5a;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 0 30px rgba(0, 210, 255, 0.15);
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      letter-spacing: 1.5px;
+      text-align: center;
+      color: #00e5ff;
+      text-transform: uppercase;
+    }
+    .sub {
+      text-align: center;
+      font-size: 12px;
+      color: #7ea6c4;
+      margin-bottom: 12px;
+    }
+    canvas {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 10px;
+      border: 1px solid #16324d;
+      display: block;
+    }
+    .barra-tiempo {
+      width: 100%;
+      height: 6px;
+      background: #10192b;
+      border-radius: 99px;
+      margin: 10px 0 6px;
+      overflow: hidden;
+    }
+    #progreso {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #00c8ff, #ffd54f);
+    }
+    .info-tiempo {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #8fb8d8;
+      margin-bottom: 12px;
+      font-family: monospace;
+    }
+    .controles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    button {
+      padding: 13px 10px;
+      border-radius: 8px;
+      border: 1px solid #00c8ff;
+      background: rgba(0, 200, 255, 0.12);
+      color: #e6faff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.sec {
+      border-color: #3a5270;
+      background: #101726;
+      color: #b7cde0;
+    }
+    #subtitulos {
+      margin-top: 12px;
+      min-height: 48px;
+      padding: 10px 12px;
+      background: #04070f;
+      border: 1px solid #16263d;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #d9f3ff;
+      text-align: center;
+    }
+  </style>
 </head>
 <body>
-    <canvas id="stage"></canvas>
-    <button onclick="iniciarAnimacion()">INICIAR PROYECCIÓN</button>
-    <button onclick="reproducirPelicula()">🎬 PELÍCULA: LA MANZANA DIGITAL</button>
-    <div id="console" aria-live="polite">&gt; CONSOLA LISTA.</div>
+  <div class="marco">
+    <h1>El Último Guardián del Universo</h1>
+    <div class="sub">Corto animado espacial · 2 minutos exactos · Nexus Anima</div>
+    <canvas id="pantalla" width="960" height="540"></canvas>
+    <div class="barra-tiempo"><div id="progreso"></div></div>
+    <div class="info-tiempo">
+      <span id="escena-txt">En espera</span>
+      <span id="reloj">00:00 / 02:00</span>
+    </div>
+    <div class="controles">
+      <button onclick="iniciarPelicula()">Reproducir 2:00</button>
+      <button class="sec" onclick="detenerPelicula()">Detener</button>
+      <button class="sec" id="btn-grabar" onclick="alternarGrabacion()" style="grid-column: span 2;">Grabar y Descargar Video (WebM)</button>
+    </div>
+    <div id="subtitulos">Pulsa "Reproducir 2:00" para iniciar la película con sonido y animación espacial.</div>
+  </div>
 
-    <!-- REPRODUCTOR INTEGRADO -->
-    <video id="cine" controls style="display:none;">
-        <source src="URL_DE_TU_VIDEO_AQUI.mp4" type="video/mp4">
-        Tu navegador no admite la reproducción de video.
-    </video>
+  <script>
+    const canvas = document.getElementById('pantalla');
+    const ctx = canvas.getContext('2d');
+    const W = 960, H = 540;
 
-    <script>
-        const canvas = document.getElementById('stage');
-        const ctx = canvas.getContext('2d');
-        let frames = 0;
+    let animId = null;
+    let inicio = 0;
+    let enMarcha = false;
+    let lineasDichas = new Set();
+    let audioCtx = null;
+    let oscBase = null;
+    let gainBase = null;
+    let grabador = null;
+    let trozosVideo = [];
 
-        function iniciarAnimacion() {
-            function loop() {
-                ctx.fillStyle = "black";
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const estrellas = Array.from({ length: 240 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 2 + 0.4,
+      v: Math.random() * 1.6 + 0.3,
+      hue: Math.random() > 0.7 ? 200 : (Math.random() > 0.5 ? 45 : 270)
+    }));
 
-                // Dibujo de luz estilo retro
-                ctx.strokeStyle = "#00f2ff";
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.arc(canvas.width / 2, 150, 50 + Math.sin(frames * 0.1) * 20, 0, Math.PI * 2);
-                ctx.stroke();
+    const asteroides = Array.from({ length: 18 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      s: Math.random() * 20 + 10,
+      vx: -(Math.random() * 2.5 + 1.2)
+    }));
 
-                frames++;
-                requestAnimationFrame(loop);
-            }
-            loop();
+    const guion = [
+      { t: 1, tag: "NARRADOR", txt: "Antes del tiempo, antes de la vida, existía un universo infinito... pero incluso las estrellas pueden morir." },
+      { t: 22, tag: "NYRA", txt: "Kael... ha despertado. Si alcanza el núcleo del universo, toda existencia desaparecerá." },
+      { t: 43, tag: "KAEL", txt: "Entonces tendremos que recordarle que el universo todavía tiene un corazón." },
+      { t: 66, tag: "KAEL", txt: "¡Mientras exista una sola estrella... jamás tendrás el universo!" },
+      { t: 93, tag: "NYRA", txt: "Kael... no quiere destruir el universo. Está intentando sobrevivir." },
+      { t: 111, tag: "NYRA", txt: "¿Y ahora qué haremos?" },
+      { t: 114, tag: "KAEL", txt: "Ahora descubriremos qué más existe allá afuera." }
+    ];
+
+    function iniciarAudio() {
+      if (!audioCtx) {
+        const AudioClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioClass) return;
+        audioCtx = new AudioClass();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      detenerAudio();
+
+      oscBase = audioCtx.createOscillator();
+      gainBase = audioCtx.createGain();
+      oscBase.type = 'sine';
+      oscBase.frequency.value = 65;
+      gainBase.gain.value = 0.06;
+      oscBase.connect(gainBase);
+      gainBase.connect(audioCtx.destination);
+      oscBase.start();
+    }
+
+    function pulsoSonoro(freq, dur, tipo = 'triangle', vol = 0.08) {
+      if (!audioCtx) return;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = tipo;
+      o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(Math.max(30, freq * 0.45), audioCtx.currentTime + dur);
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start();
+      o.stop(audioCtx.currentTime + dur);
+    }
+
+    function detenerAudio() {
+      if (oscBase) {
+        try { oscBase.stop(); } catch (e) {}
+        oscBase = null;
+      }
+    }
+
+    function hablar(linea) {
+      document.getElementById('subtitulos').innerText = linea.tag + ": «" + linea.txt + "»";
+      if (!('speechSynthesis' in window)) return;
+      const u = new SpeechSynthesisUtterance(linea.txt);
+      u.lang = 'es-MX';
+      if (linea.tag === 'NARRADOR') { u.pitch = 0.75; u.rate = 0.92; }
+      else if (linea.tag === 'NYRA') { u.pitch = 1.25; u.rate = 0.96; }
+      else { u.pitch = 0.95; u.rate = 1.02; }
+      window.speechSynthesis.speak(u);
+    }
+
+    function dibujarEstrellas(vel, brilloExtra = 1, apagado = false) {
+      for (const e of estrellas) {
+        e.x -= e.v * vel;
+        if (e.x < 0) { e.x = W; e.y = Math.random() * H; }
+        const alpha = apagado ? 0.25 : Math.min(1, 0.45 + 0.55 * brilloExtra);
+        ctx.fillStyle = `hsla(${e.hue}, 90%, 82%, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function dibujarNebulosa(x, y, rad, colorA, colorB) {
+      const g = ctx.createRadialGradient(x, y, 10, x, y, rad);
+      g.addColorStop(0, colorA);
+      g.addColorStop(1, colorB);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function dibujarKael(x, y, escala, espada, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(escala, escala);
+      // Capa flotante
+      ctx.fillStyle = '#091024';
+      ctx.beginPath();
+      ctx.moveTo(-14, -20);
+      ctx.quadraticCurveTo(-55 - Math.sin(t * 4) * 14, 25, -45, 78);
+      ctx.lineTo(6, 55);
+      ctx.closePath();
+      ctx.fill();
+      // Armadura negra con lineas azules
+      ctx.fillStyle = '#121826';
+      ctx.strokeStyle = '#00e5ff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(-18, -22, 36, 62, 8);
+      ctx.fill();
+      ctx.stroke();
+      // Cabeza anime y cabello negro azulado
+      ctx.fillStyle = '#f1d4c4';
+      ctx.beginPath();
+      ctx.arc(0, -40, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0c1b3a';
+      ctx.beginPath();
+      ctx.moveTo(-17, -42);
+      ctx.lineTo(-8, -62);
+      ctx.lineTo(4, -56);
+      ctx.lineTo(16, -60);
+      ctx.lineTo(17, -38);
+      ctx.closePath();
+      ctx.fill();
+      // Ojos azul electrico
+      ctx.fillStyle = '#00f2ff';
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = '#00f2ff';
+      ctx.fillRect(-7, -42, 5, 3);
+      ctx.fillRect(3, -42, 5, 3);
+      ctx.shadowBlur = 0;
+      // Espada estelar
+      if (espada) {
+        ctx.strokeStyle = '#66f7ff';
+        ctx.shadowBlur = 24;
+        ctx.shadowColor = '#00e5ff';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(18, 0);
+        ctx.lineTo(135, -35);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+      ctx.restore();
+    }
+
+    function dibujarNyra(x, y, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      // Marco holograma
+      ctx.strokeStyle = 'rgba(180, 120, 255, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-70, -90, 140, 175);
+      // Cabello blanco plateado
+      ctx.fillStyle = '#e8eef8';
+      ctx.beginPath();
+      ctx.moveTo(-24, -42);
+      ctx.quadraticCurveTo(-30, 15, -22, 58);
+      ctx.lineTo(22, 58);
+      ctx.quadraticCurveTo(30, 15, 24, -42);
+      ctx.closePath();
+      ctx.fill();
+      // Traje blanco y dorado
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#ffd54f';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-18, -12, 36, 65, 8);
+      ctx.fill();
+      ctx.stroke();
+      // Rostro y ojos violetas luminosos
+      ctx.fillStyle = '#fae6dc';
+      ctx.beginPath();
+      ctx.arc(0, -35, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#c46bff';
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = '#c46bff';
+      ctx.fillRect(-6, -37, 4, 3);
+      ctx.fillRect(3, -37, 4, 3);
+      ctx.shadowBlur = 0;
+      ctx.restore();
+    }
+
+    function dibujarVorak(x, y, escala, t, estrellaInterior, sanando) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(escala, escala);
+      // Tormenta oscura
+      dibujarNebulosa(0, 0, 150, sanando ? 'rgba(255,200,80,0.35)' : 'rgba(180,20,40,0.28)', 'rgba(0,0,0,0)');
+      // Cuerpo cosmico
+      ctx.fillStyle = '#09090d';
+      ctx.beginPath();
+      ctx.moveTo(-65, 90);
+      ctx.lineTo(-90, -25);
+      ctx.lineTo(-35, -95);
+      ctx.lineTo(35, -95);
+      ctx.lineTo(90, -25);
+      ctx.lineTo(65, 90);
+      ctx.closePath();
+      ctx.fill();
+      // Grietas rojas o doradas
+      ctx.strokeStyle = sanando ? '#ffd54f' : '#ff294d';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-50, -30); ctx.lineTo(-15, 0); ctx.lineTo(-35, 45);
+      ctx.moveTo(48, -25); ctx.lineTo(15, 10); ctx.lineTo(38, 50);
+      ctx.stroke();
+      // Ojos blancos sin pupilas
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(-20, -52, 10, 4, 0.2, 0, Math.PI * 2);
+      ctx.ellipse(20, -52, 10, 4, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      // Estrella moribunda interior
+      if (estrellaInterior) {
+        const pulso = 16 + Math.sin(t * 6) * 4;
+        dibujarNebulosa(0, 10, pulso * 2.4, sanando ? 'rgba(255,220,100,0.95)' : 'rgba(255,100,40,0.85)', 'rgba(0,0,0,0)');
+      }
+      ctx.restore();
+    }
+
+    function formatoTiempo(seg) {
+      const m = String(Math.floor(seg / 60)).padStart(2, '0');
+      const s = String(Math.floor(seg % 60)).padStart(2, '0');
+      return m + ':' + s;
+    }
+
+    function cuadro(ahora) {
+      if (!enMarcha) return;
+      const t = (ahora - inicio) / 1000;
+
+      if (t >= 120) {
+        enMarcha = false;
+        document.getElementById('progreso').style.width = '100%';
+        document.getElementById('reloj').innerText = '02:00 / 02:00';
+        document.getElementById('escena-txt').innerText = 'Fin de la película';
+        detenerAudio();
+        if (grabador && grabador.state === 'recording') grabador.stop();
+        return;
+      }
+
+      document.getElementById('progreso').style.width = ((t / 120) * 100).toFixed(2) + '%';
+      document.getElementById('reloj').innerText = formatoTiempo(t) + ' / 02:00';
+
+      for (const linea of guion) {
+        if (t >= linea.t && !lineasDichas.has(linea.t)) {
+          lineasDichas.add(linea.t);
+          hablar(linea);
         }
+      }
 
-        function reproducirPelicula() {
-            const c = document.getElementById('console');
-            const v = document.getElementById('cine');
-            c.innerHTML += "<br>&gt; CARGANDO PROYECTOR...";
-            v.style.display = 'block';
-            v.play().catch(() => {
-                c.innerHTML += "<br>&gt; No se pudo reproducir el video. Revisa la URL del archivo.";
-            });
+      ctx.fillStyle = '#020308';
+      ctx.fillRect(0, 0, W, H);
+
+      if (t < 20) {
+        document.getElementById('escena-txt').innerText = 'Escena 1 · El Nacimiento del Cosmos';
+        const op = Math.min(1, t / 3);
+        dibujarNebulosa(W * 0.65, H * 0.45, 220, `rgba(40, 110, 255, ${0.35 * op})`, 'rgba(0,0,0,0)');
+        dibujarNebulosa(W * 0.35, H * 0.55, 180, `rgba(170, 60, 255, ${0.25 * op})`, 'rgba(0,0,0,0)');
+        dibujarEstrellas(1.2, op, t > 14);
+        if (t < 3) {
+          dibujarNebulosa(W / 2, H / 2, 12 + t * 25, 'rgba(255,255,255,0.9)', 'rgba(0,0,0,0)');
         }
-    </script>
+      } else if (t < 40) {
+        document.getElementById('escena-txt').innerText = 'Escena 2 · La Amenaza';
+        if (oscBase) oscBase.frequency.value = 52;
+        dibujarEstrellas(2.4, 0.7, true);
+        dibujarVorak(W * 0.36, H * 0.52, 1.35, t, false, false);
+        dibujarNyra(W * 0.78, H * 0.52, t);
+      } else if (t < 60) {
+        document.getElementById('escena-txt').innerText = 'Escena 3 · El Guardián';
+        if (oscBase) oscBase.frequency.value = 78;
+        dibujarNebulosa(W * 0.75, H * 0.45, 190, 'rgba(0, 210, 255, 0.3)', 'rgba(0,0,0,0)');
+        dibujarEstrellas(1.8, 1, false);
+        dibujarKael(W * 0.42, H * 0.55, 1.4, false, t);
+        if (t > 51) {
+          // Nave y portal luminoso
+          ctx.strokeStyle = '#00f2ff';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(W * 0.78, H * 0.5, 45, 95, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else if (t < 90) {
+        document.getElementById('escena-txt').innerText = 'Escena 4 · La Batalla Cósmica';
+        if (oscBase) oscBase.frequency.value = 98;
+        dibujarEstrellas(5.5, 1, false);
+        for (const a of asteroides) {
+          a.x += a.vx * 2.5;
+          if (a.x < -40) { a.x = W + 40; a.y = Math.random() * H; }
+          ctx.fillStyle = '#2a2e3d';
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.s, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        dibujarVorak(W * 0.75, H * 0.5, 1.25, t, false, false);
+        dibujarKael(W * 0.25, H * 0.52 + Math.sin(t * 4) * 18, 1.15, true, t);
+        // Choque de energia
+        const choqueX = W * 0.5 + Math.sin(t * 8) * 12;
+        dibujarNebulosa(choqueX, H * 0.5, 95, 'rgba(0, 240, 255, 0.65)', 'rgba(255, 30, 80, 0)');
+        if (Math.floor(t) === 62 || Math.floor(t) === 82) pulsoSonoro(280, 0.4, 'sawtooth', 0.03);
+      } else if (t < 110) {
+        document.getElementById('escena-txt').innerText = 'Escena 5 · El Verdadero Poder';
+        if (oscBase) oscBase.frequency.value = 72;
+        dibujarEstrellas(0.9, 0.9, false);
+        const sanando = t > 100;
+        dibujarVorak(W * 0.66, H * 0.52, 1.25, t, true, sanando);
+        dibujarKael(W * 0.30, H * 0.56, 1.2, false, t);
+        if (sanando) {
+          ctx.strokeStyle = 'rgba(100, 245, 255, 0.85)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(W * 0.34, H * 0.53);
+          ctx.lineTo(W * 0.65, H * 0.53);
+          ctx.stroke();
+        }
+      } else {
+        document.getElementById('escena-txt').innerText = 'Escena 6 · El Renacimiento';
+        if (oscBase) oscBase.frequency.value = 110;
+        dibujarEstrellas(1.4, 1.4, false);
+        const exp = Math.min(1, (t - 110) / 4);
+        dibujarNebulosa(W / 2, H / 2, 80 + exp * 480, 'rgba(255, 225, 110, 0.55)', 'rgba(0,0,0,0)');
+        if (t > 115) {
+          ctx.fillStyle = 'rgba(2, 4, 12, 0.72)';
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#ffd54f';
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 34px system-ui, sans-serif';
+          ctx.fillText('EL ÚLTIMO GUARDIÁN DEL UNIVERSO', W / 2, H / 2 - 14);
+          ctx.fillStyle = '#bfefff';
+          ctx.font = 'italic 20px system-ui, sans-serif';
+          ctx.fillText('«El infinito apenas está comenzando»', W / 2, H / 2 + 26);
+        }
+      }
+
+      animId = requestAnimationFrame(cuadro);
+    }
+
+    function iniciarPelicula() {
+      detenerPelicula();
+      lineasDichas.clear();
+      enMarcha = true;
+      inicio = performance.now();
+      iniciarAudio();
+      pulsoSonoro(180, 0.8, 'sine', 0.08);
+      animId = requestAnimationFrame(cuadro);
+    }
+
+    function detenerPelicula() {
+      enMarcha = false;
+      if (animId) cancelAnimationFrame(animId);
+      detenerAudio();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('escena-txt').innerText = 'Detenido';
+    }
+
+    function alternarGrabacion() {
+      const btn = document.getElementById('btn-grabar');
+      if (grabador && grabador.state === 'recording') {
+        grabador.stop();
+        btn.innerText = 'Grabar y Descargar Video (WebM)';
+        return;
+      }
+      if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+        alert('Tu navegador móvil no permite grabar el lienzo directamente. Puedes usar el grabador de pantalla de tu celular mientras se reproduce.');
+        return;
+      }
+      trozosVideo = [];
+      const stream = canvas.captureStream(30);
+      try {
+        grabador = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      } catch (e) {
+        grabador = new MediaRecorder(stream);
+      }
+      grabador.ondataavailable = (ev) => { if (ev.data.size > 0) trozosVideo.push(ev.data); };
+      grabador.onstop = () => {
+        const blob = new Blob(trozosVideo, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'El_Ultimo_Guardian_2min.webm';
+        a.click();
+        btn.innerText = 'Grabar y Descargar Video (WebM)';
+      };
+      grabador.start();
+      btn.innerText = 'Grabando... Toca para detener y descargar';
+      if (!enMarcha) iniciarPelicula();
+    }
+  </script>
 </body>
 </html>
