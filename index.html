@@ -2,45 +2,64 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEXUS | CINE</title>
+    <title>NEXUS | BIBLIOTECA</title>
     <style>
-        body { background: #050505; color: #00f2ff; font-family: 'Courier New', monospace; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-        #app-container { width: 100%; max-width: 400px; }
-        .logo { width: 60px; height: 60px; border: 2px solid #00f2ff; border-radius: 50%; margin-bottom: 10px; }
-        button { width: 100%; padding: 15px; margin: 5px 0; background: #111; border: 1px solid #333; color: #00f2ff; cursor: pointer; text-transform: uppercase; }
-        #reproductor { width: 100%; margin-top: 20px; border: 1px solid #00f2ff; background: #000; }
-        #console { width: 100%; height: 80px; background: #000; color: #0f0; padding: 10px; border: 1px solid #333; margin-top: 10px; font-size: 11px; overflow-y: auto; }
+        body { background: #050505; color: #00f2ff; font-family: 'Courier New', monospace; margin: 0; padding: 20px; }
+        .sala { display: none; }
+        .active { display: block; }
+        button { width: 100%; padding: 15px; margin: 5px 0; background: #111; border: 1px solid #333; color: #00f2ff; cursor: pointer; }
+        #biblioteca { list-style: none; padding: 0; }
+        #biblioteca li { padding: 10px; border-bottom: 1px solid #333; cursor: pointer; }
     </style>
 </head>
 <body>
+    <div id="nav">
+        <button onclick="ir('cine')">🎬 CINE</button>
+        <button onclick="ir('proyectos')">🛠️ BIBLIOTECA</button>
+    </div>
 
-    <div id="app-container">
-        <img src="https://cdn-icons-png.flaticon.com/512/2857/2857535.png" class="logo" alt="Nexus">
-        <h2 style="text-align:center;">NEXUS CINE</h2>
-        
-        <button onclick="reproducir()">🎥 REPRODUCIR ÚLTIMO VIDEO</button>
-        <video id="reproductor" controls>
-            <source src="" type="video/mp4">
-            Tu navegador no soporta video.
-        </video>
-        
-        <div id="console">NEXUS CORE: Esperando archivo MP4...</div>
+    <div id="cine" class="sala active">
+        <video id="reproductor" width="100%" controls></video>
+        <button onclick="cargarVideo()">CARGAR VIDEO NUEVO</button>
+    </div>
+
+    <div id="proyectos" class="sala">
+        <h2>TUS PROYECTOS</h2>
+        <ul id="biblioteca"></ul>
     </div>
 
     <script>
-        function reproducir() {
-            const url = prompt("Introduce el enlace de tu archivo MP4:");
+        function ir(id) {
+            document.querySelectorAll('.sala').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function cargarVideo() {
+            const url = prompt("Pega la URL del video MP4:");
+            if (!url) return;
             const video = document.getElementById('reproductor');
-            const source = video.querySelector('source');
+            video.src = url;
             
-            if (url) {
-                source.src = url;
-                video.load();
-                video.play();
-                document.getElementById('console').innerHTML = "> Reproduciendo: " + url;
+            if (confirm("¿Guardar este video en tu Biblioteca?")) {
+                let lib = JSON.parse(localStorage.getItem('NEXUS_LIB') || "[]");
+                lib.push(url);
+                localStorage.setItem('NEXUS_LIB', JSON.stringify(lib));
+                renderBiblioteca();
             }
         }
+
+        function renderBiblioteca() {
+            const lib = JSON.parse(localStorage.getItem('NEXUS_LIB') || "[]");
+            const lista = document.getElementById('biblioteca');
+            lista.innerHTML = lib.map(url => `<li onclick="reproducir('${url}')">🎞️ Proyecto: ${url.substring(0,20)}...</li>`).join('');
+        }
+
+        function reproducir(url) {
+            document.getElementById('reproductor').src = url;
+            ir('cine');
+        }
+
+        renderBiblioteca();
     </script>
 </body>
 </html>
