@@ -3,47 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEXUS | CINE ANIME 4K</title>
+    <title>NEXUS | CINE</title>
     <style>
-        body { background: #000; color: #00f2ff; font-family: 'Courier New', monospace; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-        #lienzo { width: 100%; max-width: 600px; height: 350px; background: #050505; border: 2px solid #00f2ff; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 0 20px #00f2ff; }
-        button { width: 100%; max-width: 300px; padding: 15px; margin: 10px 0; background: #111; border: 1px solid #00f2ff; color: #00f2ff; text-transform: uppercase; font-weight: bold; }
-        #console { width: 100%; max-width: 400px; height: 120px; background: #000; color: #0f0; padding: 10px; border: 1px solid #333; font-size: 12px; overflow-y: auto; }
+        body { background: #050505; color: #00f2ff; font-family: 'Courier New', monospace; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        #app-container { width: 100%; max-width: 400px; }
+        .logo { width: 60px; height: 60px; border: 2px solid #00f2ff; border-radius: 50%; margin-bottom: 10px; }
+        button { width: 100%; padding: 15px; margin: 5px 0; background: #111; border: 1px solid #333; color: #00f2ff; cursor: pointer; text-transform: uppercase; }
+        #reproductor { width: 100%; margin-top: 20px; border: 1px solid #00f2ff; background: #000; }
+        #console { width: 100%; height: 80px; background: #000; color: #0f0; padding: 10px; border: 1px solid #333; margin-top: 10px; font-size: 11px; overflow-y: auto; }
     </style>
 </head>
 <body>
 
-    <canvas id="lienzo"></canvas>
-    <button onclick="iniciarProduccion()">🎬 PRODUCIR PELÍCULA</button>
-    <div id="console">NEXUS CORE: Esperando producción...</div>
+    <div id="app-container">
+        <img src="https://cdn-icons-png.flaticon.com/512/2857/2857535.png" class="logo" alt="Nexus">
+        <h2 style="text-align:center;">NEXUS CINE</h2>
+        
+        <button onclick="reproducir()">🎥 REPRODUCIR ÚLTIMO VIDEO</button>
+        <video id="reproductor" controls>
+            <source src="" type="video/mp4">
+            Tu navegador no soporta video.
+        </video>
+        
+        <div id="console">NEXUS CORE: Esperando archivo MP4...</div>
+    </div>
 
     <script>
-        const ctx = document.getElementById('lienzo').getContext('2d');
-        const c = document.getElementById('console');
-
-        function dibujarCosmos() {
-            ctx.fillStyle = "#000"; ctx.fillRect(0,0,600,350);
-            ctx.fillStyle = "#fff";
-            for(let i=0; i<100; i++) ctx.fillRect(Math.random()*600, Math.random()*350, 1, 1);
-            // Efecto de portal
-            ctx.strokeStyle = "#00f2ff";
-            ctx.beginPath(); ctx.arc(300, 175, 50 + Math.sin(Date.now()*0.005)*20, 0, Math.PI*2);
-            ctx.stroke();
-            requestAnimationFrame(dibujarCosmos);
-        }
-        dibujarCosmos();
-
-        async function iniciarProduccion() {
-            c.innerHTML = "> INICIANDO PRODUCCIÓN: EL ÚLTIMO GUARDIÁN...";
-            c.innerHTML += "\n> ESCENA 1: EL NACIMIENTO DEL COSMOS (RENDERIZANDO)";
-            c.innerHTML += "\n> ESCENA 2: LA BATALLA CÓSMICA (RENDERIZANDO)";
-            c.innerHTML += "\n> ESCENA 3: EL RENACIMIENTO (RENDERIZANDO)";
-            c.innerHTML += "\n> STATUS: Compilando en alta resolución cinematográfica...";
+        function reproducir() {
+            const url = prompt("Introduce el enlace de tu archivo MP4:");
+            const video = document.getElementById('reproductor');
+            const source = video.querySelector('source');
             
-            // Aquí se gatilla el proceso de renderizado en el servidor
-            setTimeout(() => {
-                c.innerHTML += "\n> ÉXITO: Película renderizada y lista para exportación.";
-            }, 3000);
+            if (url) {
+                source.src = url;
+                video.load();
+                video.play();
+                document.getElementById('console').innerHTML = "> Reproduciendo: " + url;
+            }
         }
     </script>
 </body>
