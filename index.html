@@ -51,7 +51,13 @@
         function renderBiblioteca() {
             const lib = JSON.parse(localStorage.getItem('NEXUS_LIB') || "[]");
             const lista = document.getElementById('biblioteca');
-            lista.innerHTML = lib.map(url => `<li onclick="reproducir('${url}')">🎞️ Proyecto: ${url.substring(0,20)}...</li>`).join('');
+            lista.replaceChildren();
+            lib.forEach(url => {
+                const item = document.createElement('li');
+                item.textContent = `🎞️ Proyecto: ${url.substring(0,20)}...`;
+                item.addEventListener('click', () => reproducir(url));
+                lista.appendChild(item);
+            });
         }
 
         function reproducir(url) {
