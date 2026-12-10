@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+  <defs>
+    <radialGradient id="auraKael" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#00d8ff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#050814" stop-opacity="1"/>
+    </radialGradient>
+    <filter id="brilloAzul"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="400" height="500" fill="url(#auraKael)"/>
+  <path d="M90 500 L120 340 L200 320 L280 340 L310 500 Z" fill="#0d1326" stroke="#1e2b4d" stroke-width="3"/>
+  <path d="M135 350 L175 410 L175 500 M265 350 L225 410 L225 500" fill="none" stroke="#00e5ff" stroke-width="4" filter="url(#brilloAzul)"/>
+  <path d="M165 270 L165 335 L235 335 L235 270 Z" fill="#e8c3b0"/>
+  <path d="M148 160 Q200 130 252 160 L248 250 Q200 295 152 250 Z" fill="#f5d5c3" stroke="#182038" stroke-width="2.5"/>
+  <path d="M163 205 L186 211 L167 219 Z M237 205 L214 211 L233 219 Z" fill="#00e5ff" filter="url(#brilloAzul)"/>
+  <path d="M185 256 L215 256" stroke="#8a5a4e" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M135 215 Q125 130 200 105 Q275 130 265 215 L252 175 L232 198 L215 162 L195 202 L175 168 L152 196 Z" fill="#0d1830" stroke="#050a18" stroke-width="3"/>
+</svg>
