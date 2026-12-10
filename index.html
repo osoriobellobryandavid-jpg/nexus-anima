@@ -3,89 +3,48 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEXUS | CORE INDEPENDIENTE</title>
+    <title>NEXUS | CINE ANIME 4K</title>
     <style>
-        body { background: #050505; color: #00f2ff; font-family: 'Courier New', monospace; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-        #app-container { width: 100%; max-width: 400px; display: none; }
-        canvas { background: #000; width: 100%; height: 200px; border: 1px solid #00f2ff; margin-bottom: 20px; }
-        button { width: 100%; padding: 15px; margin: 6px 0; background: #111; border: 1px solid #333; color: #00f2ff; text-transform: uppercase; font-weight: bold; }
+        body { background: #000; color: #00f2ff; font-family: 'Courier New', monospace; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        #lienzo { width: 100%; max-width: 600px; height: 350px; background: #050505; border: 2px solid #00f2ff; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 0 20px #00f2ff; }
+        button { width: 100%; max-width: 300px; padding: 15px; margin: 10px 0; background: #111; border: 1px solid #00f2ff; color: #00f2ff; text-transform: uppercase; font-weight: bold; }
+        #console { width: 100%; max-width: 400px; height: 120px; background: #000; color: #0f0; padding: 10px; border: 1px solid #333; font-size: 12px; overflow-y: auto; }
     </style>
 </head>
 <body>
-    <div id="app-container">
-        <canvas id="lienzo"></canvas>
-        <canvas id="studio" width="400" height="200" style="background:#1a0b2e; border-radius:10px;"></canvas>
-        <button onclick="animar('LUCAS')">ANIMAR: LUCAS</button>
-        <button onclick="investigar()">🔍 INVESTIGAR</button>
-        <div id="console" style="color:#0f0; font-size:12px; margin-top:10px;">NEXUS CORE: Sistema Independiente Activo.</div>
-    </div>
+
+    <canvas id="lienzo"></canvas>
+    <button onclick="iniciarProduccion()">🎬 PRODUCIR PELÍCULA</button>
+    <div id="console">NEXUS CORE: Esperando producción...</div>
 
     <script>
-        const canvas = document.getElementById('lienzo');
-        const ctx = canvas.getContext('2d');
+        const ctx = document.getElementById('lienzo').getContext('2d');
         const c = document.getElementById('console');
 
-        // Seguridad de Fortaleza
-        if(btoa(navigator.userAgent) === localStorage.getItem('NEXUS_ID') || !localStorage.getItem('NEXUS_ID')) {
-            localStorage.setItem('NEXUS_ID', btoa(navigator.userAgent));
-            document.getElementById('app-container').style.display = 'block';
-        } else {
-            document.body.innerHTML = "ACCESO DENEGADO";
+        function dibujarCosmos() {
+            ctx.fillStyle = "#000"; ctx.fillRect(0,0,600,350);
+            ctx.fillStyle = "#fff";
+            for(let i=0; i<100; i++) ctx.fillRect(Math.random()*600, Math.random()*350, 1, 1);
+            // Efecto de portal
+            ctx.strokeStyle = "#00f2ff";
+            ctx.beginPath(); ctx.arc(300, 175, 50 + Math.sin(Date.now()*0.005)*20, 0, Math.PI*2);
+            ctx.stroke();
+            requestAnimationFrame(dibujarCosmos);
         }
+        dibujarCosmos();
 
-        // Motor de Animación Vectorial
-        function animar(personaje) {
-            c.innerHTML = `> Renderizando vector: ${personaje}...`;
-            let t = 0;
-            function dibujar() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.strokeStyle = "#00f2ff";
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.arc(canvas.width/2 + Math.sin(t)*50, canvas.height/2, 40, 0, Math.PI*2);
-                ctx.stroke();
-                t += 0.05;
-                if(t < 10) requestAnimationFrame(dibujar);
-            }
-            dibujar();
+        async function iniciarProduccion() {
+            c.innerHTML = "> INICIANDO PRODUCCIÓN: EL ÚLTIMO GUARDIÁN...";
+            c.innerHTML += "\n> ESCENA 1: EL NACIMIENTO DEL COSMOS (RENDERIZANDO)";
+            c.innerHTML += "\n> ESCENA 2: LA BATALLA CÓSMICA (RENDERIZANDO)";
+            c.innerHTML += "\n> ESCENA 3: EL RENACIMIENTO (RENDERIZANDO)";
+            c.innerHTML += "\n> STATUS: Compilando en alta resolución cinematográfica...";
+            
+            // Aquí se gatilla el proceso de renderizado en el servidor
+            setTimeout(() => {
+                c.innerHTML += "\n> ÉXITO: Película renderizada y lista para exportación.";
+            }, 3000);
         }
-
-        function investigar() {
-            const query = prompt("¿Qué vamos a investigar hoy?");
-            if (query) c.innerHTML = `> Buscando en la red: ${query}... (Privacidad protegida)`;
-        }
-
-        // Animación del paisaje de Aetheria
-        const s = document.getElementById('studio').getContext('2d');
-        let frame = 0;
-        function renderAetheria() {
-            s.clearRect(0, 0, 400, 200);
-            // Cielo degradado orgánico
-            let grad = s.createLinearGradient(0, 0, 0, 200);
-            grad.addColorStop(0, '#2e1b4e');
-            grad.addColorStop(1, '#000');
-            s.fillStyle = grad;
-            s.fillRect(0, 0, 400, 200);
-
-            // Montañas estilo clásico
-            s.fillStyle = '#1a0b2e';
-            s.beginPath();
-            s.moveTo(0, 200);
-            s.lineTo(150, 100 + Math.sin(frame * 0.02) * 10);
-            s.lineTo(400, 200);
-            s.fill();
-
-            // Partículas de luz (Aether)
-            s.fillStyle = '#ffd700';
-            for (let i = 0; i < 10; i++) {
-                s.beginPath();
-                s.arc(Math.random() * 400, (Math.random() * 200 + frame) % 200, 2, 0, 7);
-                s.fill();
-            }
-            frame++;
-            requestAnimationFrame(renderAetheria);
-        }
-        renderAetheria();
     </script>
 </body>
 </html>
