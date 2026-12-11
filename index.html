@@ -10,6 +10,8 @@
         button { width: 100%; padding: 15px; margin: 5px 0; background: #111; border: 1px solid #333; color: #00f2ff; cursor: pointer; }
         #biblioteca { list-style: none; padding: 0; }
         #biblioteca li { padding: 10px; border-bottom: 1px solid #333; cursor: pointer; }
+        #estado-cine { color: #00f2ff; font-size: 12px; margin-top: 10px; }
+        #console { color: #00f2ff; font-size: 12px; margin-top: 8px; white-space: pre-wrap; }
     </style>
 </head>
 <body>
@@ -19,7 +21,10 @@
     </div>
 
     <div id="cine" class="sala active">
-        <video id="reproductor" width="100%" controls></video>
+        <video id="nexus-cine" width="100%" controls poster="https://i.imgur.com/gK9tqS1.png"></video>
+        <div id="estado-cine" role="status" aria-live="polite">CINE: SISTEMA STANDBY</div>
+        <div id="console" role="status" aria-live="polite"></div>
+        <button onclick="ejecutar('VIDEO')">VIDEO</button>
         <button onclick="cargarVideo()">CARGAR VIDEO NUEVO</button>
     </div>
 
@@ -34,12 +39,20 @@
             document.getElementById(id).classList.add('active');
         }
 
+        function ejecutar(tarea) {
+            if (tarea !== 'VIDEO') return;
+
+            document.getElementById('estado-cine').textContent = 'GENERACIÓN NO CONFIGURADA';
+            document.getElementById('console').textContent = '> Para generar vídeo hace falta conectar un backend seguro. No se envió ninguna solicitud ni se usó una API key.';
+        }
+
         function cargarVideo() {
             const url = prompt("Pega la URL del video MP4:");
             if (!url) return;
-            const video = document.getElementById('reproductor');
+            const video = document.getElementById('nexus-cine');
             video.src = url;
-            
+            video.load();
+
             if (confirm("¿Guardar este video en tu Biblioteca?")) {
                 let lib = JSON.parse(localStorage.getItem('NEXUS_LIB') || "[]");
                 lib.push(url);
@@ -61,7 +74,7 @@
         }
 
         function reproducir(url) {
-            document.getElementById('reproductor').src = url;
+            document.getElementById('nexus-cine').src = url;
             ir('cine');
         }
 
